@@ -1,0 +1,62 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Moviesearch" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Moviesearch">
+    <meta name="mobile-web-app-capable" content="yes">
+
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+   <%= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-gray-950">
+<% flash.each do |type, message| %>
+  <div
+    class="flash-message mx-auto mt-4 max-w-md rounded-lg px-4 py-3 text-white transition-opacity duration-500 <%= type.to_s == 'alert' ? 'bg-red-900' : 'bg-green-900' %>">
+    <%= message %>
+  </div>
+<% end %>
+
+<script>
+  document.addEventListener("turbo:load", function() {
+    document.querySelectorAll(".flash-message").forEach(function(message) {
+      setTimeout(function() {
+        message.classList.add("opacity-0");
+
+        setTimeout(function() {
+          message.remove();
+        }, 500);
+      }, 3000);
+    });
+  });
+</script>
+
+    <main>
+      <%= yield %>
+    </main>
+    <%= javascript_tag nonce: true do %>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function () {
+      navigator.serviceWorker.register("<%= pwa_service_worker_path %>")
+        .catch(function (error) {
+          console.error("Service Worker registration failed:", error);
+        });
+    });
+  }
+<% end %>
+  </body>
+</html>

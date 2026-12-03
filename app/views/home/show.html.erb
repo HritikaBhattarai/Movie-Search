@@ -1,0 +1,200 @@
+
+<div class="min-h-screen bg-gray-950 text-white">
+
+  <!-- Navigation -->
+  <nav class="flex justify-between items-center px-6 md:px-12 py-5 bg-gray-900 border-b border-gray-800">
+    <%= link_to "MovieSearch", root_path, class: "text-2xl font-extrabold text-red-500" %>
+
+    <%= link_to "← Back to Movies", root_path,
+        class: "text-gray-300 hover:text-red-400 transition" %>
+  </nav>
+
+  <% if @movie.present? && @movie["id"].present? %>
+
+    <!-- Movie Details -->
+    <section class="max-w-6xl mx-auto px-6 py-12">
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+
+        <!-- Poster -->
+        <div class="md:col-span-1">
+          <% if @movie["poster_path"].present? %>
+            <%= image_tag "https://image.tmdb.org/t/p/w500#{@movie['poster_path']}",
+                class: "w-full rounded-2xl shadow-2xl",
+                alt: @movie["title"] %>
+          <% else %>
+            <div class="h-96 bg-gray-800 rounded-2xl flex items-center justify-center text-gray-400">
+              No poster available
+            </div>
+          <% end %>
+        </div>
+
+        <!-- Information -->
+        <div class="md:col-span-2">
+
+          <p class="text-red-500 uppercase tracking-widest text-sm font-semibold mb-3">
+            Movie Details
+          </p>
+
+          <h1 class="text-4xl md:text-5xl font-extrabold mb-5">
+            <%= @movie["title"] %>
+          </h1>
+
+          <% if @movie["tagline"].present? %>
+            <p class="text-gray-400 italic mb-6">
+              "<%= @movie["tagline"] %>"
+            </p>
+          <% end %>
+
+          <div class="flex flex-wrap gap-3 mb-8">
+
+            <span class="bg-red-600/20 text-red-400 px-4 py-2 rounded-lg font-semibold">
+              Rating: <%= @movie["vote_average"].to_f.round(1) %>/10
+            </span>
+
+            <span class="bg-gray-800 text-gray-300 px-4 py-2 rounded-lg">
+              <%= @movie["release_date"].presence || "Release date unavailable" %>
+            </span>
+
+            <% if @movie["runtime"].present? %>
+              <span class="bg-gray-800 text-gray-300 px-4 py-2 rounded-lg">
+                <%= @movie["runtime"] %> min
+              </span>
+            <% end %>
+
+          </div>
+
+          <h2 class="text-2xl font-bold mb-3">Overview</h2>
+
+          <p class="text-gray-300 leading-8 mb-8">
+            <%= @movie["overview"].presence || "No overview available." %>
+          </p>
+
+          <% if @movie["genres"].present? %>
+            <h2 class="text-xl font-bold mb-3">Genres</h2>
+
+            <div class="flex flex-wrap gap-2 mb-8">
+              <% @movie["genres"].each do |genre| %>
+                <span class="bg-gray-800 text-gray-300 px-4 py-2 rounded-full text-sm">
+                  <%= genre["name"] %>
+                </span>
+              <% end %>
+            </div>
+          <% end %>
+
+          <% if @movie["status"].present? %>
+            <p class="text-gray-400">
+              Status: <span class="text-white"><%= @movie["status"] %></span>
+            </p>
+          <% end %>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Reviews Section -->
+    <section class="max-w-4xl mx-auto px-6 pb-12">
+
+      <h2 class="text-3xl font-bold mb-6">User Reviews</h2>
+
+      <!-- Review Form -->
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-6 mb-10">
+
+        <h3 class="text-xl font-semibold mb-5">Write Your Review</h3>
+
+        <%= form_with url: reviews_path, scope: :review do |f| %>
+
+          <%= f.hidden_field :tmdb_id, value: @movie["id"] %>
+
+          <div class="mb-5">
+            <%= f.label :rating, "Your Rating", class: "block mb-2 text-gray-300" %>
+
+            <%= f.select :rating,
+                (1..5).map { |n| ["#{n} / 5", n] },
+                {},
+                class: "bg-gray-800 text-white border border-gray-700 rounded-lg p-3" %>
+          </div>
+
+          <div class="mb-5">
+            <%= f.label :content, "Your Review", class: "block mb-2 text-gray-300" %>
+
+            <%= f.text_area :content,
+                rows: 4,
+                required: true,
+                placeholder: "Share your thoughts about this movie...",
+                class: "w-full bg-gray-800 text-white border border-gray-700 rounded-lg p-3 focus:outline-none focus:border-red-500" %>
+          </div>
+
+          <%= f.submit "Submit Review",
+              class: "bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-lg font-semibold cursor-pointer transition" %>
+
+        <% end %>
+      </div>
+
+      <!-- Display Reviews -->
+      <div class="space-y-5">
+
+        <% if @reviews.present? %>
+
+          <% @reviews.each do |review| %>
+
+            <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+
+              <p class="font-semibold text-white">
+                <%= review.user.email %>
+              </p>
+
+              <p class="text-yellow-400 mt-2">
+                ★ <%= review.rating %>/5
+              </p>
+
+              <p class="text-gray-300 mt-3 leading-7">
+                <%= review.content %>
+              </p>
+
+              <p class="text-gray-500 text-xs mt-3">
+                <%= review.created_at.strftime("%d %b %Y") %>
+              </p>
+
+              <% if review.user_id == current_user.id %>
+                <%= button_to "Delete Review",
+                    review_path(review),
+                    method: :delete,
+                    class: "text-red-400 hover:text-red-300 text-sm mt-4" %>
+              <% end %>
+
+            </div>
+
+          <% end %>
+
+        <% else %>
+
+          <p class="text-gray-400 text-center py-8">
+            No reviews yet. Be the first to review this movie!
+          </p>
+
+        <% end %>
+
+      </div>
+    </section>
+
+  <% else %>
+
+    <div class="text-center py-24 px-6">
+      <h2 class="text-3xl font-bold mb-4">Movie not found</h2>
+
+      <p class="text-gray-400 mb-6">
+        We couldn't find details for this movie.
+      </p>
+
+      <%= link_to "Back to Home", root_path,
+          class: "bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-semibold" %>
+    </div>
+
+  <% end %>
+
+  <footer class="text-center py-8 border-t border-gray-800 text-gray-500 text-sm">
+    MovieSearch &copy; <%= Date.current.year %> | Powered by TMDB
+  </footer>
+
+</div>

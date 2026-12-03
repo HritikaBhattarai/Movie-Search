@@ -1,0 +1,147 @@
+
+<div class="min-h-screen bg-gray-950 text-white">
+
+  <!-- Offline movie data for JavaScript -->
+  <div
+    id="offline-movie-data"
+    data-movies="<%= @movies.to_json %>"
+    hidden>
+  </div>
+
+  <!-- Navigation -->
+  <nav class="flex justify-between items-center px-6 md:px-12 py-5 bg-gray-900 border-b border-gray-800">
+    <h2 class="text-2xl font-extrabold text-red-500">
+      MovieSearch
+    </h2>
+
+    <div class="flex gap-4 items-center">
+      <% if user_signed_in? %>
+        <span class="hidden sm:inline text-sm text-gray-300">
+          Welcome, <%= current_user.email %>
+        </span>
+
+        <%= button_to "Log Out", destroy_user_session_path,
+            method: :delete,
+            class: "bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold cursor-pointer transition" %>
+      <% else %>
+        <%= link_to "Sign Up", new_user_registration_path,
+            class: "hover:text-red-400 transition" %>
+
+        <%= link_to "Log In", new_user_session_path,
+            class: "bg-red-600 hover:bg-red-700 px-4 py-2 rounded-lg font-semibold transition" %>
+      <% end %>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="text-center py-20 px-5 bg-gradient-to-b from-gray-900 to-gray-950">
+
+    <p class="text-red-500 uppercase tracking-widest text-sm font-semibold mb-4">
+      Your Movie Destination
+    </p>
+
+    <h1 class="text-4xl md:text-5xl font-extrabold mb-5">
+      Discover Your Next
+      <span class="text-red-500">Favourite Movie</span>
+    </h1>
+
+    <p class="text-gray-400 max-w-xl mx-auto mb-10">
+      Explore popular movies, discover hidden gems and find your next favourite film.
+    </p>
+
+    <%= form_with url: search_path, method: :get,
+        class: "flex flex-col sm:flex-row justify-center gap-3 max-w-2xl mx-auto" do |form| %>
+
+      <%= form.text_field :query, value: @query,
+          placeholder: "Search for movies...",
+          class: "flex-1 p-4 rounded-xl bg-gray-800 border border-gray-700 text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500" %>
+
+      <%= form.submit "Search",
+          class: "bg-red-600 hover:bg-red-700 px-8 py-4 rounded-xl font-bold cursor-pointer transition" %>
+
+    <% end %>
+  </section>
+
+  <!-- Movies Section -->
+  <section class="px-6 md:px-12 py-12">
+
+    <div class="flex items-center justify-between mb-8">
+      <h2 class="text-2xl md:text-3xl font-bold">
+        <%= @query.present? ? "Search Results" : "Popular Movies" %>
+      </h2>
+
+      <span class="text-sm text-gray-500">
+        <%= @movies.length %> movies
+      </span>
+    </div>
+
+    <div id="movie-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-5">
+
+      <% @movies.each do |movie| %>
+
+        <div class="bg-gray-900 rounded-xl overflow-hidden border border-gray-800 hover:border-red-500 hover:-translate-y-1 transition duration-300">
+
+          <%= link_to movie_path(movie["id"]) do %>
+
+            <% if movie["poster_path"].present? %>
+
+              <%= image_tag "https://image.tmdb.org/t/p/w500#{movie['poster_path']}",
+                  class: "w-full h-64 object-cover hover:opacity-80 transition duration-300",
+                  alt: movie["title"],
+                  loading: "lazy" %>
+
+            <% else %>
+
+              <div class="h-64 flex items-center justify-center text-gray-500 bg-gray-800">
+                No poster available
+              </div>
+
+            <% end %>
+
+          <% end %>
+
+          <div class="p-4">
+
+            <h3 class="font-bold mb-2 line-clamp-2">
+              <%= link_to movie["title"], movie_path(movie["id"]),
+                  class: "hover:text-red-400 transition" %>
+            </h3>
+
+            <div class="flex items-center gap-2 mt-3">
+              <span class="text-xs font-bold text-gray-400 uppercase tracking-wider">
+                Rating
+              </span>
+
+              <span class="bg-red-600/20 text-red-400 text-sm font-semibold px-2 py-1 rounded-md">
+                <%= movie["vote_average"].to_f.round(1) %>/10
+              </span>
+            </div>
+
+            <p class="text-gray-500 text-sm mt-2">
+              <%= movie["release_date"].presence || "Release date unavailable" %>
+            </p>
+
+          </div>
+        </div>
+
+      <% end %>
+
+    </div>
+
+    <% if @movies.empty? %>
+      <div class="text-center py-16">
+        <p class="text-gray-400 text-lg">
+          No movies found. Try another search.
+        </p>
+      </div>
+    <% end %>
+
+  </section>
+
+  <!-- Footer -->
+  <footer class="text-center py-8 border-t border-gray-800 text-gray-500 text-sm">
+    MovieSearch &copy; <%= Date.current.year %> |
+    Powered by TMDB
+  </footer>
+
+</div>
